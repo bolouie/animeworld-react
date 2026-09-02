@@ -50,9 +50,24 @@ class Notify (db.Model):
     email = db.Column(db.String(200))
 
 # http://localhost:5000/health
-@app.route('/health')
+@app.route('/health') 
 def health():
     return {'status': 'ok'}
+
+# http://localhost:5000/packages
+@app.route('/packages') # no methods= → GET
+def get_packages():
+    products = Product.query.all() # 1. read every row from Products table
+    packages = []                  # 2. turn model objects into a plain dictionary that can be serialized to JSON
+    for product in products:
+        packages.append({
+            'id': product.id,
+            'name': product.name,
+            'description': product.description,
+            'price': product.price,
+            'stockAvailable': product.stockAvailable
+        })
+    return jsonify(packages)       # 3. return JSON array the frontend can parse
 
 # http://localhost:5000/order
 @app.route('/order', methods=['POST'])
