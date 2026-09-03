@@ -6,6 +6,7 @@ import WizardOverlay from "./components/WizardOverlay.jsx"
 import About from './components/About.jsx'
 import Contact from './components/Contact.jsx'
 import Footer from './components/Footer.jsx'
+import ReviewForm from './components/ReviewForm.jsx'
 
 function App() {
   const [isWizardOpen, setIsWizardOpen] = useState(false)
@@ -24,6 +25,7 @@ function App() {
           onClose={() => setIsWizardOpen(false)}
         />
       )}
+      <ReviewForm />
       <About />
       <Contact />
       <Footer />
