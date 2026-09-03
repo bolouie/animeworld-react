@@ -129,6 +129,8 @@ def create_review():
     if missing:
         return jsonify({
             'error': f"Missing fields: {', '.join(missing)}"}), 400
+    if not str(data['comment']).strip():
+        return jsonify({'error': 'Comment cannot be empty'}), 400
     if not isinstance(data['rating'], int) or data['rating'] < 1 or data ['rating'] > 5:
         return jsonify({'error': 'Rating must be an integer from 1 to 5'}), 400
 
