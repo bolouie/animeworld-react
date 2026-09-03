@@ -22,7 +22,8 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql://bls@localhost/AnimeWorld-S
 CORS(app, resources={r"/*": {"origins": "http://localhost:5173"}})
 db = SQLAlchemy(app)
 
-
+# 6. Define database models
+# Whatever you store in your database, you need to mirror it in a model class here for SQLAlchemy to work with # it. The model class is a Python representation of the database table.
 class Product (db.Model):
     __tablename__ = 'Products'
 
@@ -42,6 +43,13 @@ class Order (db.Model):
     region = db.Column(db.String(200))
     productOrdered = db.Column(db.Integer(), db.ForeignKey('Products.id'))
     totalCost = db.Column(db.Float())
+
+class Review (db.Model):
+    __tablename__ = 'Reviews'
+    id = db.Column(db.Integer(), primary_key=True)
+    productId = db.Column(db.Integer(), db.ForeignKey('Products.id'))
+    rating = db.Column(db.Integer())
+    comment = db.Column(db.String(2000))
 
 class Notify (db.Model):
     __tablename__ = 'Notify'
@@ -110,6 +118,26 @@ def create_order():
         'totalCost':totalCost,
         'orderId': newOrder.id,
         })
+
+# http://localhost:5000/reviews
+@app.route('/reviews', methods=['POST'])
+def create_review():
+    data = request.get_json()
+
+    # 1. input validation - fail cleanly BEFORE touching the database
+    missing = [field for field in ['productId', 'rating', 'comment'] if field not in data]
+    if missing:
+        return jsonify({
+            'error': f"Missing fields: {', '.join(missing)}"}), 400
+    if not isinstance(data['rating'], int) or data['rating'] < 1 or data ['rating'] > 5:
+        return jsonify({'error': 'Rating must be an integer from 1 to 5'}), 400
+
+    # 2. the write path: build -> add -> commmit
+    new_review = Review(productId=data['productId'], rating=data['rating'], comment=data['comment'])
+    db.session.add(new_review)
+    db.session.commit()
+
+    return jsonify({'message': 'Review saved', 'reviewId': new_review.id}), 201
 
 # http://localhost:5000/notify
 @app.route('/notify', methods=['POST'])
