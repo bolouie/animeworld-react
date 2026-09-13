@@ -23,7 +23,7 @@ CORS(app, resources={r"/*": {"origins": "http://localhost:5173"}})
 db = SQLAlchemy(app)
 
 # 6. Define database models
-# Whatever you store in your database, you need to mirror it in a model class here for SQLAlchemy to work with # it. The model class is a Python representation of the database table.
+# Whatever you store in your database, you need to mirror it in a model class here for SQLAlchemy to work with it. The model class is a Python representation of the database table.
 class Product (db.Model):
     __tablename__ = 'Products'
 
@@ -140,6 +140,32 @@ def create_review():
     db.session.commit()
 
     return jsonify({'message': 'Review saved', 'reviewId': new_review.id}), 201
+
+# http://localhost:5000/reviews?productId=1
+@app.route('/reviews', methods=['GET'])
+def get_reviews():
+    # read the query parameter from the request
+    product_id = request.args.get('productId')
+    # validate that product_id is provided
+    if not product_id:
+        return jsonify({'error': 'missing productId query parameter'}), 400
+    # validate that product_id is an integer
+    try: 
+        product_id = int(product_id)
+    except ValueError:
+        return jsonify({'error': 'productId must be a number'}), 400
+    # filter Review and use the product_id to get all reviews for that product
+    reviews = Review.query.filter_by(productId=product_id).all()
+    # serialize and return the reviews as JSON
+    reviews_list = []
+    # loop through the reviews and append to the list
+    for review in reviews:
+        reviews_list.append({
+            'id': review.id,
+            'rating': review.rating,
+            'comment': review.comment,
+        })
+    return jsonify(reviews_list) 
 
 # http://localhost:5000/notify
 @app.route('/notify', methods=['POST'])
