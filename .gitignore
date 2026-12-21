@@ -3,4 +3,4 @@ client/node_modules
 server/venv
 server/__pycache__
 server/.env
-.DS_Store
+.DS_Store.claude/
