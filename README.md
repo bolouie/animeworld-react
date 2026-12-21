@@ -153,7 +153,7 @@ Defined in `client/src/index.css` using Tailwind v4 `@theme` syntax:
 
 - [x] Vite + React + Tailwind scaffold
 - [x] Flask server with CORS configured
-- [x] PostgreSQL database + Order and Notify models
+- [x] PostgreSQL database + Products, Order and Notify models
 - [x] Multi-step order wizard (WizardOverlay)
 - [x] POST /order endpoint — tested via RESTer
 - [x] POST /notify endpoint with guard clause
